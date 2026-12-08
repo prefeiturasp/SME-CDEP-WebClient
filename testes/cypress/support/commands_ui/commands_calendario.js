@@ -21,6 +21,7 @@ const meses = [
 
 const mesAtual = meses[dataAtual.getMonth()]
 const diaAtual = dataAtual.getDate().toString()
+const TIPO_EVENTO_SUSPENSAO = 3
 
 Cypress.Commands.add('acessar_calendario', () => {
   cy.contains(
@@ -37,18 +38,29 @@ Cypress.Commands.add('acessar_calendario', () => {
   cy.get('body').should('contain.text', 'Calendário de visitas')
 })
 
-Cypress.Commands.add('cadastrar_calendario', () => {
+const selecionar_dia_atual = () => {
   cy.contains(
     calendario_localizadores.mes_calendario(), mesAtual, { timeout: 30000 })
     .should('be.visible')
     .click()
+
+  cy.intercept('GET', '**/v1/Evento/detalhes-dia*').as('detalhesDia')
 
   cy.get(calendario_localizadores.dia_calendario(), { timeout: 10000 })
     .contains(new RegExp(`^${diaAtual}$`))
     .should('be.visible')
     .click()
 
-  cy.get(calendario_localizadores.btn_incluir(), { timeout: 10000 })
+  // Enquanto o detalhe do dia não carrega, a tela mostra "Incluir suspensão"
+  // mesmo que já exista registro; a resposta da API é a fonte confiável.
+  return cy.wait('@detalhesDia', { timeout: 30000 }).then(({ response }) => {
+    const eventos = Array.isArray(response?.body) ? response.body : []
+    return eventos.some((evento) => evento.tipoId === TIPO_EVENTO_SUSPENSAO)
+  })
+}
+
+const incluir_suspensao = () => {
+  cy.contains('button', 'Incluir suspensão', { timeout: 10000 })
     .should('be.visible')
     .click()
 
@@ -60,6 +72,46 @@ Cypress.Commands.add('cadastrar_calendario', () => {
   cy.get(calendario_localizadores.btn_salvar(), { timeout: 10000 })
     .should('be.visible')
     .click()
+}
+
+// Garante que exista uma suspensão no dia atual e deixa o dia selecionado
+const garantir_suspensao_no_dia_atual = () => {
+  selecionar_dia_atual().then((existeSuspensao) => {
+    if (!existeSuspensao) {
+      incluir_suspensao()
+
+      cy.get(calendario_localizadores.msg_sucesso(), { timeout: 30000 })
+        .should('be.visible')
+        .and('contain.text', 'A suspensão foi inserida com sucesso!')
+    }
+
+    cy.get(calendario_localizadores.btn_excluir(), { timeout: 30000 })
+      .should('be.visible')
+  })
+}
+
+Cypress.Commands.add('cadastrar_calendario', () => {
+  selecionar_dia_atual().then((existeSuspensao) => {
+    // Sobra de execução anterior: remove para que o cadastro parta do dia sem suspensão
+    if (existeSuspensao) {
+      cy.get(calendario_localizadores.btn_excluir(), { timeout: 10000 })
+        .should('be.visible')
+        .click()
+
+      cy.get(calendario_localizadores.btn_confirmar_exclusao(), { timeout: 10000 })
+        .should('be.visible')
+        .click()
+
+      cy.get(calendario_localizadores.msg_sucesso(), { timeout: 30000 })
+        .should('be.visible')
+        .and('contain.text', 'A suspensão foi excluída com sucesso!')
+
+      cy.contains('button', 'Incluir suspensão', { timeout: 30000 })
+        .should('be.visible')
+    }
+
+    incluir_suspensao()
+  })
 })
 
 Cypress.Commands.add('validar_cadastro_calendario', () => {
@@ -69,34 +121,15 @@ Cypress.Commands.add('validar_cadastro_calendario', () => {
 })
 
 Cypress.Commands.add('excluir_calendario', () => {
+  garantir_suspensao_no_dia_atual()
 
-  cy.contains(calendario_localizadores.mes_calendario(), mesAtual, { timeout: 10000 })
+  cy.get(calendario_localizadores.btn_excluir(), { timeout: 10000 })
     .should('be.visible')
     .click()
 
-  cy.get(calendario_localizadores.dia_calendario(), { timeout: 10000 })
-    .contains(new RegExp(`^${diaAtual}$`))
+  cy.get(calendario_localizadores.btn_confirmar_exclusao(), { timeout: 10000 })
     .should('be.visible')
     .click()
-
-  cy.get('body').then(($body) => {
-
-    const botaoExcluir = calendario_localizadores.btn_excluir()
-
-    if ($body.find(botaoExcluir).length > 0) {
-
-      cy.get(botaoExcluir)
-        .should('be.visible')
-        .click()
-
-      cy.get(calendario_localizadores.btn_confirmar_exclusao(), { timeout: 10000 })
-        .should('be.visible')
-        .click()
-
-    } else {
-      cy.log('Não existe registro para excluir nesta data.')
-    }
-  })
 })
 
 Cypress.Commands.add('validar_exclusao_calendario', () => {
@@ -106,24 +139,16 @@ Cypress.Commands.add('validar_exclusao_calendario', () => {
 })
 
 Cypress.Commands.add('tentar_cadastrar_calendario', () => {
-  cy.contains(
-    calendario_localizadores.mes_calendario(), mesAtual, { timeout: 30000 })
-    .should('be.visible')
-    .click()
-
-  cy.get(calendario_localizadores.dia_calendario(), { timeout: 10000 })
-    .contains(new RegExp(`^${diaAtual}$`))
-    .should('be.visible')
-    .click()
-
-  cy.get(calendario_localizadores.btn_incluir(), { timeout: 10000 })
-    .should('be.visible')
-    .click()
+  // O dia precisa ter suspensão; a tela então não oferece "Incluir suspensão"
+  garantir_suspensao_no_dia_atual()
 })
 
 Cypress.Commands.add('validar_cadastro_calendario_inserido', () => {
   cy.get(calendario_localizadores.btn_excluir())
-  .should('be.visible')  
+    .should('be.visible')
+
+  cy.contains('button', 'Incluir suspensão')
+    .should('not.exist')
 })
 
 Cypress.Commands.add('consultar_calendario', () => {
@@ -144,15 +169,7 @@ Cypress.Commands.add('validar_consulta_calendario', () => {
 })
 
 Cypress.Commands.add('cancelar_calendario', () => {
-  cy.contains(
-    calendario_localizadores.mes_calendario(), mesAtual, { timeout: 30000 })
-    .should('be.visible')
-    .click()
-
-  cy.get(calendario_localizadores.dia_calendario(), { timeout: 10000 })
-    .contains(new RegExp(`^${diaAtual}$`))
-    .should('be.visible')
-    .click()
+  garantir_suspensao_no_dia_atual()
 
   cy.get(calendario_localizadores.btn_excluir(), { timeout: 10000 })
     .should('be.visible')
