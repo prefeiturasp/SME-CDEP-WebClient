@@ -9,6 +9,11 @@ Cypress.Commands.add('clicar_nova_acervo_solicitacao', () => {
   cy.get(solicitacao_CDEP_Localizadores.btn_nova_solicitacao())
     .should('be.visible')
     .click()
+
+  cy.url({ timeout: 30000 }).should('include', '/acervo/solicitacao')
+
+  cy.get(solicitacao_CDEP_Localizadores.btn_adicionar_acervos(), { timeout: 30000 })
+    .should('be.visible')
 })
 
 Cypress.Commands.add('clicar_nova_operacoes_acervo_solicitacao', () => {
