@@ -65,3 +65,19 @@ Quando('edito retirando o nome da editora', function () {
 Então('o nome da editora deve ser obrigatório', function () {
   cy.editar_sem_nome_editora()  
 })
+
+Quando('tento salvar a editora com o nome apenas com espaços', function () {
+  cy.digitar_nome_em_branco_editora()
+})
+
+Então('o sistema não permite salvar a editora com nome em branco', function () {
+  cy.validar_campo_obrigatorio_editora()
+})
+
+Quando('cancelo o cadastro da editora após preencher o nome', function () {
+  cy.cancelar_cadastro_editora()
+})
+
+Então('o sistema mantém a editora preenchida na tela', function () {
+  cy.get('#CDEP_INPUT_NOVO').should('have.value', 'Teste cancelamento')
+})

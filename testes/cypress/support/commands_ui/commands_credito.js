@@ -209,3 +209,38 @@ Cypress.Commands.add('editar_sem_nome_credito', () => {
 
   cy.excluir_credito()
 })
+
+Cypress.Commands.add('digitar_nome_em_branco_credito', () => {
+  cy.get(credito_localizadores.input_titulo(), { timeout: 10000 })
+    .should('be.visible')
+    .clear()
+    .type('   ')
+
+  cy.get(credito_localizadores.btn_salvar())
+    .should('be.visible')
+    .click()
+})
+
+Cypress.Commands.add('cancelar_cadastro_credito', () => {
+  cy.get(credito_localizadores.btn_cancelar(), { timeout: 10000 })
+    .should('be.disabled')
+
+  cy.get(credito_localizadores.input_titulo(), { timeout: 10000 })
+    .should('be.visible')
+    .clear()
+    .type('Teste cancelamento')
+
+  cy.get(credito_localizadores.btn_cancelar())
+    .should('not.be.disabled')
+    .click()
+
+  cy.contains('.ant-modal-confirm-content', 'deseja realmente cancelar as alterações', { timeout: 10000 })
+    .should('be.visible')
+
+  cy.get(credito_localizadores.btn_cancelar_exclusao(), { timeout: 10000 })
+    .should('be.visible')
+    .click()
+
+  cy.get(credito_localizadores.input_titulo())
+    .should('have.value', 'Teste cancelamento')
+})

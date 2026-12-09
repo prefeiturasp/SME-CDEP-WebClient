@@ -66,3 +66,19 @@ Quando('edito retirando o nome da série', function () {
 Então('o nome da série deve ser obrigatório', function () {
   cy.editar_sem_nome_serie_colecao()  
 })
+
+Quando('tento salvar a série com o nome apenas com espaços', function () {
+  cy.digitar_nome_em_branco_serie()
+})
+
+Então('o sistema não permite salvar a série com nome em branco', function () {
+  cy.validar_campo_obrigatorio_serie()
+})
+
+Quando('cancelo o cadastro da série após preencher o nome', function () {
+  cy.cancelar_cadastro_serie()
+})
+
+Então('o sistema mantém a série preenchida na tela', function () {
+  cy.get('#CDEP_INPUT_NOVO').should('have.value', 'Teste cancelamento')
+})

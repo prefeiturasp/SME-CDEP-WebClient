@@ -35,4 +35,24 @@ Funcionalidade: Cadastro de Crédito
       | tipo    | caso                            |
       | acervo  | Título do crédito é obrigatório |
 
+  Esquema do Cenário: Validar: <caso>
+    E acesso a tela Crédito
+    Quando clico em novo cadastro de crédito "<tipo>"
+    E tento salvar o crédito com o nome apenas com espaços
+    Então o sistema não permite salvar o crédito com nome em branco
+
+    Exemplos:
+      | tipo    | caso                                |
+      | acervo  | Nome do crédito apenas com espaços  |
+
+  Esquema do Cenário: Validar: <caso>
+    E acesso a tela Crédito
+    Quando clico em novo cadastro de crédito "<tipo>"
+    E cancelo o cadastro do crédito após preencher o nome
+    Então o sistema mantém o crédito preenchido na tela
+
+    Exemplos:
+      | tipo    | caso                                |
+      | acervo  | Cancelar cadastro exibe confirmação |
+
 

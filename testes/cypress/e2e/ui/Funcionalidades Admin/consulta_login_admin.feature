@@ -33,6 +33,10 @@ Funcionalidade: Acesso de usuário admin
       | dado | campo | caso                            |
       | 1234 | login | mínimo de 5 caracteres no login |
       | 123  | senha | mínimo de 4 caracteres na senha |
+      | 1    | login | login com 1 caractere           |
+      | 123  | login | login com 3 caracteres          |
+      | 1    | senha | senha com 1 caractere           |
+      | 12   | senha | senha com 2 caracteres          |
 
   Esquema do Cenário: Validar: <caso>
     Dado eu acesso o sistema CDEP
@@ -40,6 +44,9 @@ Funcionalidade: Acesso de usuário admin
     Então o sistema valida "<campo>" inválido "<dado>" no acesso
 
     Exemplos:
-      | dado  | campo   | caso             |
-      | 12345 | login   | Usuário inválido |
-      | 1234  | senha   | Senha inválida   |
+      | dado  | campo   | caso                           |
+      | 12345 | login   | Usuário inválido               |
+      | 1234  | senha   | Senha inválida                 |
+      | abcde | login   | Usuário inválido com letras    |
+      | @#$%& | login   | Usuário inválido com especiais |
+      | abcd  | senha   | Senha inválida com letras      |
