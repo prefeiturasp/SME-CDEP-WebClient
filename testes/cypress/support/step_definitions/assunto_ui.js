@@ -66,3 +66,19 @@ Quando('edito retirando o nome do assunto', function () {
 Então('o nome do assunto deve ser obrigatório', function () {
   cy.editar_sem_nome_assunto()  
 })
+
+Quando('tento salvar o assunto com o nome apenas com espaços', function () {
+  cy.digitar_nome_em_branco_assunto()
+})
+
+Então('o sistema não permite salvar o assunto com nome em branco', function () {
+  cy.validar_campo_obrigatorio_assunto()
+})
+
+Quando('cancelo o cadastro do assunto após preencher o nome', function () {
+  cy.cancelar_cadastro_assunto()
+})
+
+Então('o sistema mantém o assunto preenchido na tela', function () {
+  cy.get('#CDEP_INPUT_NOVO').should('have.value', 'Teste cancelamento')
+})

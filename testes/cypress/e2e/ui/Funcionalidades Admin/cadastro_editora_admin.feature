@@ -35,4 +35,24 @@ Funcionalidade: Cadastro de Editora
       | tipo    | caso                            |
       | acervo  | Título da editora é obrigatório |
 
+  Esquema do Cenário: Validar: <caso>
+    E acesso a tela Editora
+    Quando clico em novo cadastro de editora "<tipo>"
+    E tento salvar a editora com o nome apenas com espaços
+    Então o sistema não permite salvar a editora com nome em branco
+
+    Exemplos:
+      | tipo    | caso                                 |
+      | acervo  | Nome da editora apenas com espaços   |
+
+  Esquema do Cenário: Validar: <caso>
+    E acesso a tela Editora
+    Quando clico em novo cadastro de editora "<tipo>"
+    E cancelo o cadastro da editora após preencher o nome
+    Então o sistema mantém a editora preenchida na tela
+
+    Exemplos:
+      | tipo    | caso                                |
+      | acervo  | Cancelar cadastro exibe confirmação |
+
 

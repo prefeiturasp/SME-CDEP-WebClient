@@ -6,9 +6,21 @@ const solicitacao_CDEP_Localizadores = new Solicitacao_CDEP_Localizadores
 const minhas_solicitacoes_CDEP_Localizadores = new Minhas_solicitacoes_CDEP_Localizadores
 
 Cypress.Commands.add('clicar_nova_acervo_solicitacao', () => {
-  cy.get(solicitacao_CDEP_Localizadores.btn_nova_solicitacao())
-    .should('be.visible')
-    .click()
+  const tentarNavegar = (tentativa) => {
+    cy.get(solicitacao_CDEP_Localizadores.btn_nova_solicitacao(), { timeout: 30000 })
+      .should('be.visible')
+      .click()
+
+    // Se a tela inicial ainda estava montando, o clique pode ser perdido e a URL não muda
+    cy.location('pathname', { timeout: 5000 }).then((pathname) => {
+      if (!pathname.includes('/acervo/solicitacao') && tentativa < 5) {
+        cy.wait(1000)
+        tentarNavegar(tentativa + 1)
+      }
+    })
+  }
+
+  tentarNavegar(1)
 
   cy.url({ timeout: 30000 }).should('include', '/acervo/solicitacao')
 

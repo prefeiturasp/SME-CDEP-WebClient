@@ -209,3 +209,38 @@ Cypress.Commands.add('editar_sem_nome_serie_colecao', () => {
 
   cy.excluir_serie_colecao()
 })
+
+Cypress.Commands.add('digitar_nome_em_branco_serie', () => {
+  cy.get(serie_colecao_localizadores.input_titulo(), { timeout: 10000 })
+    .should('be.visible')
+    .clear()
+    .type('   ')
+
+  cy.get(serie_colecao_localizadores.btn_salvar())
+    .should('be.visible')
+    .click()
+})
+
+Cypress.Commands.add('cancelar_cadastro_serie', () => {
+  cy.get(serie_colecao_localizadores.btn_cancelar(), { timeout: 10000 })
+    .should('be.disabled')
+
+  cy.get(serie_colecao_localizadores.input_titulo(), { timeout: 10000 })
+    .should('be.visible')
+    .clear()
+    .type('Teste cancelamento')
+
+  cy.get(serie_colecao_localizadores.btn_cancelar())
+    .should('not.be.disabled')
+    .click()
+
+  cy.contains('.ant-modal-confirm-content', 'deseja realmente cancelar as alterações', { timeout: 10000 })
+    .should('be.visible')
+
+  cy.get(serie_colecao_localizadores.btn_cancelar_exclusao(), { timeout: 10000 })
+    .should('be.visible')
+    .click()
+
+  cy.get(serie_colecao_localizadores.input_titulo())
+    .should('have.value', 'Teste cancelamento')
+})

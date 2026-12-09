@@ -35,4 +35,24 @@ Funcionalidade: Cadastro de autor
       | tipo    | caso                            |
       | acervo  | Título do autor é obrigatório |
 
+  Esquema do Cenário: Validar: <caso>
+    E acesso a tela Autor
+    Quando clico em novo cadastro de autor "<tipo>"
+    E tento salvar o autor com o nome apenas com espaços
+    Então o sistema não permite salvar o autor com nome em branco
+
+    Exemplos:
+      | tipo    | caso                              |
+      | acervo  | Nome do autor apenas com espaços  |
+
+  Esquema do Cenário: Validar: <caso>
+    E acesso a tela Autor
+    Quando clico em novo cadastro de autor "<tipo>"
+    E cancelo o cadastro do autor após preencher o nome
+    Então o sistema mantém o autor preenchido na tela
+
+    Exemplos:
+      | tipo    | caso                                |
+      | acervo  | Cancelar cadastro exibe confirmação |
+
 

@@ -66,3 +66,19 @@ Quando('edito retirando o nome do crédito', function () {
 Então('o nome do crédito deve ser obrigatório', function () {
   cy.editar_sem_nome_credito()  
 })
+
+Quando('tento salvar o crédito com o nome apenas com espaços', function () {
+  cy.digitar_nome_em_branco_credito()
+})
+
+Então('o sistema não permite salvar o crédito com nome em branco', function () {
+  cy.validar_campo_obrigatorio_credito()
+})
+
+Quando('cancelo o cadastro do crédito após preencher o nome', function () {
+  cy.cancelar_cadastro_credito()
+})
+
+Então('o sistema mantém o crédito preenchido na tela', function () {
+  cy.get('#CDEP_INPUT_NOVO').should('have.value', 'Teste cancelamento')
+})
