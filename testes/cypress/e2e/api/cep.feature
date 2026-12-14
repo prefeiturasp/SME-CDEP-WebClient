@@ -12,6 +12,11 @@ Funcionalidade: API - CEP
     Quando envio uma requisição GET com CEP inválido
     Então retorna o status 204 que não foi possível buscar os dados
 
+  Cenário: CEP com formato inválido não deve retornar dados
+    Dado que possuo um token de acesso
+    Quando envio uma requisição GET com CEP em formato inválido
+    Então retorna o status 204 que não foi possível buscar os dados
+
   Cenário: CEP deve ser informado para busca
     Dado que possuo um token de acesso
     Quando tento a requisição GET para o endpoint buscar sem o cep

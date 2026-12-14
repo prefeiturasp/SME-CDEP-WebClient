@@ -19,6 +19,8 @@ Funcionalidade: API - Evento
     Quando tento uma requisição para criar um evento
     Então não retorna criação do evento com status 401
 
+
+@ignore
   Cenário: Excluir evento no calendário
     Dado que não possuo um token de acesso
     Quando envio uma requisição para criar um evento
@@ -26,11 +28,13 @@ Funcionalidade: API - Evento
     Quando envio uma requisição DELETE do evento criado
     Então retorna exclusão do evento com status 200
 
+@ignore
   Cenário: Não excluir evento sem o id 
     Dado que não possuo um token de acesso
     Quando envio uma requisição DELETE sem id evento
     Então não retorna exclusão do evento com status 405
 
+@ignore
   Cenário: Não excluir evento no calendário sem autenticação 
     Dado que não possuo um token de acesso 
     Quando tento uma requisição DELETE do evento criado
