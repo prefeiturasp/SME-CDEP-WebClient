@@ -22,16 +22,31 @@ Quando('envio uma requisição GET com CEP válido', function () {
     method: 'GET',
     url: Cypress.config('baseUrl') + `/api/v1/cep/${Cypress.env('CEP_VALIDO')}`,
     headers: {
-      accept: 'text/plain'
-    }, 
-    timeout: 3000,          
-    failOnStatusCode: false  
+      accept: 'text/plain',
+      Authorization: `Bearer ${token}`
+    },
+    failOnStatusCode: false
   }).as('response')
 })
 
 Então('retorna o status 200 de confirmação da busca', function () {
   cy.get('@response').then((response) => {
-    expect(response.status).to.eq(200)    
+    expect(response.status).to.eq(200)
+    expect(response.body).to.include.all.keys(
+      'uf',
+      'cep',
+      'bairro',
+      'logradouro',
+      'localidade'
+    )
+    expect(response.body.uf).to.be.a('string').and.have.length(2)
+    expect(response.body.cep).to.be.a('string')
+    expect(response.body.cep.replace(/\D/g, '')).to.eq(
+      String(Cypress.env('CEP_VALIDO')).replace(/\D/g, '')
+    )
+    expect(response.body.bairro).to.be.a('string')
+    expect(response.body.logradouro).to.be.a('string')
+    expect(response.body.localidade).to.be.a('string')
   })
 })
 
@@ -41,17 +56,30 @@ Quando('envio uma requisição GET com CEP inválido', function () {
     method: 'GET',
     url: Cypress.config('baseUrl') + `/api/v1/cep/${Cypress.env('CEP_INVALIDO')}`,
     headers: {
-      accept: 'text/plain'
+      accept: 'text/plain',
+      Authorization: `Bearer ${token}`
     },
-  timeout: 120000,          
-  failOnStatusCode: false  
+    failOnStatusCode: false
   }).as('response')
 })
 
 Então('retorna o status 204 que não foi possível buscar os dados', function () {
   cy.get('@response').then((response) => {
-    expect(response.status).to.eq(204) 
+    expect(response.status).to.eq(204)
   })
+})
+
+// CEP em formato inválido
+Quando('envio uma requisição GET com CEP em formato inválido', function () {
+  return cy.request({
+    method: 'GET',
+    url: Cypress.config('baseUrl') + '/api/v1/cep/123',
+    headers: {
+      accept: 'text/plain',
+      Authorization: `Bearer ${token}`
+    },
+    failOnStatusCode: false
+  }).as('response')
 })
 
 // CEP deve ser informado para busca
@@ -60,9 +88,10 @@ Quando('tento a requisição GET para o endpoint buscar sem o cep', function () 
     method: 'GET',
     url: Cypress.config('baseUrl') + `/api/v1/cep/`,
     headers: {
-      accept: 'text/plain'
-    },          
-    failOnStatusCode: false  
+      accept: 'text/plain',
+      Authorization: `Bearer ${token}`
+    },
+    failOnStatusCode: false
   }).as('response')
 })
 
