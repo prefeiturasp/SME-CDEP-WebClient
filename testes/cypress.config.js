@@ -122,6 +122,7 @@ export default defineConfig({
 
       config.env = { ...config.env, ...customVariable }
       config.env.db = dbConfig
+      config.env.TAGS = config.env.TAGS || process.env.TAGS || 'not @ignore'
 
       const enhancedConfig = await cloudPlugin(on, config)
 
