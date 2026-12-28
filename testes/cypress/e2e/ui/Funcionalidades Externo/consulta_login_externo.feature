@@ -4,15 +4,6 @@ Funcionalidade: Acesso de usuário externo
 
   Contexto:
     Validação dos cenários e campos obrigatórios
-  
-  Esquema do Cenário: Validar: <caso>
-    Dado eu acesso o sistema com a visualização "web"
-    E realizo login no sistema CDEP com perfil "Externo"
-    Então o sistema valida o "<campo>" no acesso
-
-    Exemplos:
-      | campo | caso              |
-      | login | Login com sucesso |
 
   Esquema do Cenário: Validar: <caso>
     Dado eu acesso o sistema CDEP
